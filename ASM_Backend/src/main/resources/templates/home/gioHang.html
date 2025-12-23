@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{/shared/layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Giỏ hàng</title>
+</head>
+<body>
+<section>
+    <div class="container py-4">
+        <h3 class="mb-4">🛒 Giỏ hàng</h3>
+        <div class="row">
+            <!-- Bảng giỏ hàng -->
+            <div class="col-lg-8">
+                <div class="table-responsive bg-white shadow-sm rounded">
+                    <table class="table align-middle mb-0 fs-5">
+                        <thead class="table-light">
+                        <tr>
+                            <th style="width:50px;"></th>
+                            <th>Sản phẩm</th>
+                            <th>Giá</th>
+                            <th style="width:170px;">Số lượng</th>
+                            <th>Tạm tính</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <!-- Lặp qua danh sách sản phẩm -->
+                        <tr th:each="item, itemStat : ${items}">
+                            <!-- Nút xóa -->
+                            <td>
+                                <a th:href="@{'/gio-hang/remove/' + ${item.sanPham.maSP}}"
+                                   class="btn btn-outline-danger btn-lg"
+                                   title="Xóa sản phẩm">✖</a>
+                            </td>
+
+                            <!-- Thông tin sản phẩm -->
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <img th:src="${item.sanPham.imgUrl}" width="80" class="me-3 rounded">
+                                    <a th:href="@{'/SanPham/chi-tiet/' + ${item.sanPham.maSP}}"
+                                       class="text-decoration-none"
+                                       th:text="${item.sanPham.tenSP}">Tên sản phẩm</a>
+                                </div>
+                            </td>
+
+                            <!-- Giá -->
+                            <td th:text="${#numbers.formatDecimal(item.sanPham.donGiaBan, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+
+                            <!-- Cập nhật số lượng -->
+                            <td>
+                                <div class="d-flex justify-content-center align-items-center">
+                                    <!-- Giảm -->
+                                    <form th:action="@{'/gio-hang/update/' + ${item.sanPham.maSP}}" method="post" class="d-inline">
+                                        <input type="hidden" name="soLuong"
+                                               th:value="${item.soLuong > 1 ? item.soLuong - 1 : 1}">
+                                        <button type="submit" class="btn btn-outline-secondary btn-lg"
+                                                th:disabled="${item.soLuong == 1}">−</button>
+                                    </form>
+
+                                    <!-- Hiển thị số lượng -->
+                                    <span class="mx-3 fs-5" th:text="${item.soLuong}">1</span>
+
+                                    <!-- Tăng -->
+                                    <form th:action="@{'/gio-hang/update/' + ${item.sanPham.maSP}}" method="post" class="d-inline">
+                                        <input type="hidden" name="soLuong" th:value="${item.soLuong + 1}">
+                                        <button type="submit" class="btn btn-outline-secondary btn-lg">+</button>
+                                    </form>
+                                </div>
+                            </td>
+
+                            <!-- Tạm tính -->
+                            <td th:text="${#numbers.formatDecimal(tamTinhs[itemStat.index], 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+
+
+                        </tr>
+
+                        <!-- Nếu giỏ hàng trống -->
+                        <tr th:if="${#lists.isEmpty(items)}">
+                            <td colspan="5" class="text-center text-muted py-5">
+                                Giỏ hàng của bạn đang trống 😢
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tổng tiền -->
+            <div class="col-lg-4 mt-4 mt-lg-0">
+                <div class="card shadow-sm fs-5">
+                    <div class="card-body">
+                        <h5 class="card-title fs-4">Tóm tắt đơn hàng</h5>
+                        <ul class="list-group list-group-flush mb-3">
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span>Tạm tính</span>
+                                <strong th:text="${#numbers.formatDecimal(total, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</strong>
+                            </li>
+                            <li class="list-group-item">
+                                <span>Vận chuyển</span>
+                                <p class="mb-0 small text-muted">
+                                    Miễn phí giao hàng<br>
+                                    Các tùy chọn vận chuyển sẽ được cập nhật trong quá trình thanh toán.
+                                </p>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span>Tổng cộng</span>
+                                <strong th:text="${#numbers.formatDecimal(total, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</strong>
+                            </li>
+                        </ul>
+                        <div class="mt-3 text-end">
+                            <a th:href="@{/don-hang}" class="btn btn-primary mt-3">Tiến hành thanh toán</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{CRUD/shared/layout :: layout(~{::title}, ~{::content})}">
+<head>
+  <title>Tổng hợp – Thống kê kết quả kinh doanh</title>
+</head>
+<body>
+<content>
+  <div class="container mt-4">
+    <h3 class="mb-4 text-center fw-bold">Tổng hợp – Thống kê kết quả kinh doanh</h3>
+
+    <!-- Thống kê doanh thu theo loại hàng -->
+    <div class="mb-5">
+      <h5 class="mb-3 text-primary">1️⃣ Thống kê doanh thu theo loại hàng</h5>
+      <table class="table table-bordered table-hover text-center align-middle">
+        <thead class="table-dark">
+        <tr>
+          <th>STT</th>
+          <th>Tên loại</th>
+          <th>Tổng doanh thu</th>
+          <th>Tổng số lượng</th>
+          <th>Giá cao nhất</th>
+          <th>Giá thấp nhất</th>
+          <th>Giá trung bình</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="item, stat : ${doanhThuLoaiHang}">
+          <td th:text="${stat.index + 1}">1</td>
+          <td th:text="${item.tenLoai}">Điện thoại</td>
+          <td th:text="${#numbers.formatCurrency(item.tongDoanhThu)}">45,000,000</td>
+          <td th:text="${item.tongSoLuong}">5</td>
+          <td th:text="${#numbers.formatCurrency(item.giaCaoNhat)}">28,000,000</td>
+          <td th:text="${#numbers.formatCurrency(item.giaThapNhat)}">18,000,000</td>
+          <td th:text="${#numbers.formatCurrency(item.giaTrungBinh)}">22,500,000</td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(doanhThuLoaiHang)}">
+          <td colspan="7">Không có dữ liệu thống kê doanh thu theo loại hàng.</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Top 10 khách hàng VIP -->
+    <div>
+      <h5 class="mb-3 text-success">2️⃣ Top 10 khách hàng VIP</h5>
+      <table class="table table-bordered table-striped text-center align-middle">
+        <thead class="table-dark">
+        <tr>
+          <th>STT</th>
+          <th>Tên khách hàng</th>
+          <th>Tổng tiền đã mua</th>
+          <th>Ngày mua đầu tiên</th>
+          <th>Ngày mua sau cùng</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="customer, stat : ${topKhachHangVip}">
+          <td th:text="${stat.index + 1}">1</td>
+          <td th:text="${customer.tenKhachHang}">Lê Hoàng Chấn Kiệt</td>
+          <td th:text="${#numbers.formatCurrency(customer.tongTienDaMua)}">46,000,000</td>
+          <td th:text="${#temporals.format(customer.ngayMuaDauTien, 'yyyy-MM-dd')}">2024-01-05</td>
+          <td th:text="${#temporals.format(customer.ngayMuaSauCung, 'yyyy-MM-dd')}">2024-03-15</td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(topKhachHangVip)}">
+          <td colspan="5">Không có dữ liệu Top khách hàng VIP.</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</content>
+</body>
+</html>//
